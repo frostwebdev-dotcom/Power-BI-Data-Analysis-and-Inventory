@@ -1929,3 +1929,7 @@ client, B4); **the CI run** (gate 1, AC-0.4, AC-13.4 — a push); and **three
 engineering items** with no external dependency (AC-5.7 worker, AC-9.3
 report row, AC-13.3 generated types), plus two wording deviations to settle
 with the client (AC-5.6 confirmation, AC-9.5 export).
+
+### Vendor inventory buyer workflow
+
+The proposed vendor inventory page searches current vendor files independently of Nineyard matches. Desktop and mobile browser tests cover search, vendor filtering, original source fields and recovery from an empty result. The shared navigation gives buyers a direct inventory entry and groups secondary tools. Source-price and stock checks ran in a local test database with retained vendor files. The staging walkthrough with the client is pending.

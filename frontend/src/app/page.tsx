@@ -87,9 +87,11 @@ export default function DashboardPage() {
           <h1>Purchasing &amp; Replenishment</h1>
         </div>
         <p className="page-header__lede">
-          One catalogue, every vendor&rsquo;s inventory, and a matching process that asks rather
-          than guesses.
+          Review stock updates, vendor imports, and purchasing activity.
         </p>
+        <Link className="button button--primary dashboard-inventory-link" href="/vendor-inventory">
+          Search vendor inventory
+        </Link>
       </header>
 
       <ErrorNote error={dashboard.error} />
