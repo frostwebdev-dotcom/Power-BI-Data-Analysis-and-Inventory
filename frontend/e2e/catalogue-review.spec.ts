@@ -61,7 +61,12 @@ test("catalogue lookup exposes identifiers and listings, and supplies watch sele
   const lookup = page.waitForRequest((request) => new URL(request.url()).searchParams.get("q") === "012345678905");
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await lookup;
-  await page.getByTestId("product-row-456164").getByRole("button", { name: "Details" }).click();
+  const details = page.getByTestId("product-row-456164").getByRole("button", { name: "Details" });
+  await details.click();
+  await expect(page.getByRole("dialog").getByRole("button", { name: "Close" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(details).toBeFocused();
+  await details.click();
   await expect(page.getByTestId("product-identifiers")).toContainText("00012345678905");
   await expect(page.getByTestId("product-listings")).toContainText(listing.seller_sku);
   await page.getByRole("link", { name: "Watch this product" }).click();

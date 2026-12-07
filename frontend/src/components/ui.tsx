@@ -5,7 +5,7 @@
  */
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { ApiError } from "@/lib/api";
 
@@ -215,15 +215,17 @@ export function Drawer({
   children: ReactNode;
   wide?: boolean;
 }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    return () => element?.close();
+  }, []);
   return (
-    <div className="drawer-backdrop" onClick={onClose} role="presentation">
-      <aside
-        className={`drawer${wide ? " drawer--wide" : ""}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onClick={(event) => event.stopPropagation()}
-      >
+    <dialog ref={dialog} className="drawer-backdrop" aria-label={title}
+      onCancel={event => { event.preventDefault(); onClose(); }}
+      onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
+      <div className={`drawer${wide ? " drawer--wide" : ""}`}>
         <header className="drawer__header">
           <h2>{title}</h2>
           <button type="button" className="icon-button" onClick={onClose} aria-label="Close">
@@ -231,8 +233,8 @@ export function Drawer({
           </button>
         </header>
         <div className="drawer__body">{children}</div>
-      </aside>
-    </div>
+      </div>
+    </dialog>
   );
 }
 

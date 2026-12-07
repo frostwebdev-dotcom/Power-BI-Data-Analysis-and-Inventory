@@ -44,7 +44,7 @@ const NAV_GROUPS: readonly NavGroup[] = [
     ],
   },
   {
-    label: "Ingestion",
+    label: "Imports and review",
     items: [
       { href: "/imports", label: "Imports" },
       { href: "/profiles", label: "Import profiles" },
@@ -54,7 +54,7 @@ const NAV_GROUPS: readonly NavGroup[] = [
     ],
   },
   {
-    label: "Monitoring",
+    label: "Purchasing and monitoring",
     items: [
       { href: "/inbound-evidence", label: "Inbound arrivals" },
       { href: "/replenishment-now", label: "Current replenishment" },
@@ -134,30 +134,28 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         <nav id="main-navigation" className={`sidebar__nav${menuOpen ? " is-open" : ""}`} aria-label="Main">
-          {NAV_GROUPS.map((group) => (
-            <div className="nav__group" key={group.label}>
-              <div className="nav__group-label">{group.label}</div>
-              <ul className="nav__list">
-                {group.items.map((item) => {
-                  const IconComponent = NAV_ICONS[item.href];
-                  const isActive = pathname === item.href;
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        onClick={() => setMenuOpen(false)}
-                        className={`nav__link${isActive ? " nav__link--active" : ""}`}
-                        aria-current={isActive ? "page" : undefined}
-                      >
-                        {IconComponent ? <IconComponent className="nav__icon" /> : null}
-                        {item.label}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+          {NAV_GROUPS.map((group, index) => {
+            const links = <ul className="nav__list">
+              {group.items.map(item => {
+                const Icon = NAV_ICONS[item.href];
+                const active = pathname === item.href;
+                return <li key={item.href}>
+                  <Link href={item.href} onClick={() => setMenuOpen(false)}
+                    className={`nav__link${active ? " nav__link--active" : ""}`}
+                    aria-current={active ? "page" : undefined}>
+                    {Icon && <Icon className="nav__icon" />}{item.label}
+                  </Link>
+                </li>;
+              })}
+            </ul>;
+            if (index < 2) return <div className="nav__group" key={group.label}>
+              <div className="nav__group-label">{group.label}</div>{links}
+            </div>;
+            return <details className="nav__group nav-tools" key={group.label}
+              open={group.items.some(item => item.href === pathname)}>
+              <summary>{group.label}</summary>{links}
+            </details>;
+          })}
         </nav>
 
         <div className="sidebar__footer">
