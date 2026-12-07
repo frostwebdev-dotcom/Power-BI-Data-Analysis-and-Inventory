@@ -44,10 +44,12 @@ function price(offer: Offer) {
 
 function stock(offer: Offer) {
   if (offer.needs_review) return "Needs review";
-  const unit = offer.quantity_unit === "case" ? "cases" : "units";
-  if (offer.quantity !== null) return `${fmtNumber(offer.quantity)} ${unit}`;
+  const unit = offer.quantity_unit === "case" ? "case" : "unit";
+  if (offer.quantity !== null) {
+    return `${fmtNumber(offer.quantity)} ${unit}${Number(offer.quantity) === 1 ? "" : "s"}`;
+  }
   if (offer.reported_quantity && /^\d+\+$/.test(offer.reported_quantity)) {
-    return `${offer.reported_quantity} ${unit}`;
+    return `${offer.reported_quantity} ${unit}s`;
   }
   return "Count unknown";
 }
@@ -102,7 +104,7 @@ function OfferTable({ offers }: { offers: Offer[] }) {
               {offer.catalog_item_number && <small>Nineyard {offer.catalog_item_number}</small>}
             </td>
             <td data-field="Vendor">{offer.vendor_name}
-              {offer.vendor_code !== offer.vendor_name && <small>{offer.vendor_code}</small>}
+              {offer.vendor_code.toLowerCase() !== offer.vendor_name.toLowerCase() && <small>{offer.vendor_code}</small>}
             </td>
             <td data-field="Price"><strong>{price(offer)}</strong>
               {offer.unit_cost !== null && <small>{offer.price_basis === "case" ? "per case" : "each"}</small>}
