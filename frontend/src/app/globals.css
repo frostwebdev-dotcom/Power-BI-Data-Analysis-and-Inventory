@@ -922,7 +922,7 @@ code {
 .button--primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .button--primary:hover {
   background: var(--accent-hover);
@@ -1391,7 +1391,8 @@ textarea:focus {
 .mobile-menu { display: none; }
 .dashboard-inventory-link { margin-top: 12px; }
 .inventory-search { display: grid; grid-template-columns: minmax(12rem, 2fr) minmax(8rem, 1fr) auto; align-items: end; gap: 14px; }
-.inventory-search label { display: grid; gap: 6px; min-width: 0; font-weight: 600; font-size: 13px; }
+.inventory-control { display: grid; gap: 6px; min-width: 0; }
+.inventory-control label { font-weight: 600; font-size: 13px; }
 .inventory-search input, .inventory-search select { width: 100%; font-weight: 400; }
 .inventory-search :is(input, select, button) { min-height: 44px; }
 .inventory-summary { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 20px 0 12px; min-height: 32px; }

@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Fragment, Suspense, useState } from "react";
+import { Fragment, Suspense, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 import { EmptyState, ErrorNote, Loading, PageHeader, Pager, fmtDate, fmtNumber } from "@/components/ui";
@@ -135,6 +135,13 @@ function Inventory() {
     queryFn: () => api.get<Page<Offer>>("/vendor-inventory", { q, vendor_id: vendor, page, page_size: 25 }),
   });
 
+  const searchInput = useRef<HTMLInputElement>(null);
+  const vendorSelect = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    if (searchInput.current) searchInput.current.value = q;
+    if (vendorSelect.current) vendorSelect.current.value = vendor;
+  }, [q, vendor]);
+
   function navigate(query: string, vendorId: string, nextPage = 1) {
     const next = new URLSearchParams();
     if (query.trim()) next.set("q", query.trim());
@@ -152,17 +159,17 @@ function Inventory() {
   return (
     <div className="inventory-page">
       <PageHeader title="Vendor inventory" lede="Find prices and stock across your vendors’ latest imported lists." />
-      <form role="search" aria-label="Vendor inventory" className="inventory-search card" onSubmit={search} key={q + "|" + vendor}>
-        <label><span>Find an item</span>
-          <input type="search" name="q" defaultValue={q} maxLength={200} placeholder="Description, UPC, or item code" />
-        </label>
-        <label><span>Vendor</span>
-          <select name="vendor" defaultValue={vendor}>
+      <form role="search" aria-label="Vendor inventory" className="inventory-search card" onSubmit={search}>
+        <div className="inventory-control"><label htmlFor="inventory-query">Find an item</label>
+          <input ref={searchInput} id="inventory-query" type="search" name="q" defaultValue={q} maxLength={200} placeholder="Description, UPC, or item code" />
+        </div>
+        <div className="inventory-control"><label htmlFor="inventory-vendor">Vendor</label>
+          <select ref={vendorSelect} id="inventory-vendor" name="vendor" defaultValue={vendor}>
             <option value="">All vendors</option>
             {vendor && !vendors.data?.items.some(v => v.id === vendor) && <option value={vendor}>Selected vendor</option>}
             {vendors.data?.items.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
           </select>
-        </label>
+        </div>
         <button className="button button--primary" type="submit">Search inventory</button>
       </form>
       <ErrorNote error={vendors.error} />
