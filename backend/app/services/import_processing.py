@@ -259,13 +259,15 @@ class _Run:
                     if sku in seen:
                         superseded.append((seen[sku], source.row_number))
                     seen[sku] = row_id
-                buffer.append(self._row_values(row_id, extracted))
+                buffer.append(self._row_values(row_id, extracted, source))
             if len(buffer) >= CHUNK_ROWS:
                 flush()
         flush()
         return superseded
 
-    def _row_values(self, row_id: uuid.UUID, row: ExtractedRow) -> dict[str, Any]:
+    def _row_values(
+        self, row_id: uuid.UUID, row: ExtractedRow, source: SourceRow
+    ) -> dict[str, Any]:
         primary = row.primary_issue
         return {
             "id": row_id,
@@ -273,7 +275,10 @@ class _Run:
             "import_job_id": self.job.id,
             "row_number": row.row_number,
             "raw_data": row.raw,
-            "normalized_data": row.normalized_json(),
+            "normalized_data": {
+                **row.normalized_json(),
+                "source_cells": source.cells + source.extra_cells,
+            },
             "vendor_sku": row.vendor_sku,
             "normalized_vendor_sku": row.normalized_vendor_sku,
             "raw_upc": row.raw_upc,

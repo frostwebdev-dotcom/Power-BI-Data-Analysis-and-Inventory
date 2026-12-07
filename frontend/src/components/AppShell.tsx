@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 import { NAV_ICONS } from "@/components/icons";
 import { SidebarStatus } from "@/components/ApiStatus";
@@ -30,7 +30,10 @@ interface NavGroup {
 const NAV_GROUPS: readonly NavGroup[] = [
   {
     label: "Overview",
-    items: [{ href: "/", label: "Dashboard" }],
+    items: [
+      { href: "/vendor-inventory", label: "Vendor inventory" },
+      { href: "/", label: "Dashboard" },
+    ],
   },
   {
     label: "Catalogue",
@@ -67,6 +70,7 @@ const NAV_GROUPS: readonly NavGroup[] = [
 
 const PAGE_TITLES: Record<string, string> = {
   "/": "Dashboard",
+  "/vendor-inventory": "Vendor inventory",
   "/products": "Products",
   "/vendors": "Vendors",
   "/imports": "Imports",
@@ -95,6 +99,8 @@ function titleFor(pathname: string): string {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const { status, principal, signOut } = useAuth();
 
   if (status === "loading") {
@@ -106,7 +112,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
+      <a className="skip-to-content" href="#main-content">Skip to content</a>
+      <aside className="sidebar" onKeyDown={event => {
+        if (event.key === "Escape" && menuOpen) {
+          setMenuOpen(false);
+          menuButton.current?.focus();
+        }
+      }}>
         <div className="sidebar__brand">
           <span className="brand__mark" aria-hidden="true">
             PR
@@ -115,9 +127,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="brand__name">PRMS</span>
             <span className="brand__sub">Purchasing &amp; Replenishment</span>
           </span>
+          <button ref={menuButton} className="button mobile-menu" type="button"
+            aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen(!menuOpen)}>
+            {menuOpen ? "Close menu" : "Menu"}
+          </button>
         </div>
 
-        <nav className="sidebar__nav" aria-label="Main">
+        <nav id="main-navigation" className={`sidebar__nav${menuOpen ? " is-open" : ""}`} aria-label="Main">
           {NAV_GROUPS.map((group) => (
             <div className="nav__group" key={group.label}>
               <div className="nav__group-label">{group.label}</div>
@@ -129,6 +145,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     <li key={item.href}>
                       <Link
                         href={item.href}
+                        onClick={() => setMenuOpen(false)}
                         className={`nav__link${isActive ? " nav__link--active" : ""}`}
                         aria-current={isActive ? "page" : undefined}
                       >
@@ -163,7 +180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <ThemeToggle />
           </div>
         </header>
-        <main className="content">{children}</main>
+        <main className="content" id="main-content" tabIndex={-1}>{children}</main>
       </div>
     </div>
   );

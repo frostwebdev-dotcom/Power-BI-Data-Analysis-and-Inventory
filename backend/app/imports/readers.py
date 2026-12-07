@@ -89,6 +89,9 @@ class SourceRow:
     #: as SKIPPED with its row number, rather than silently dropping it.
     is_blank: bool = False
 
+    # Preserve populated unnamed trailing columns for the original-row view.
+    extra_cells: list[str] = field(default_factory=list)
+
     def as_mapping(self, normalized_headers: list[str]) -> dict[str, str]:
         """``{normalised header: cell}`` — the shape the extractor reads."""
         return dict(zip(normalized_headers, self.cells, strict=True))
@@ -388,6 +391,7 @@ def _assemble(
             if options.strict_row_width and len(cells) != width:
                 raise UnreadableFile(f"row {number} has {len(cells)} cells for {width} headers")
             # Pad or trim to the header width so every row is addressable by column.
+            extra_cells: list[str] = []
             if len(cells) < width:
                 cells.extend([""] * (width - len(cells)))
             elif len(cells) > width:
@@ -395,8 +399,11 @@ def _assemble(
                     notes.append(
                         f"row {number} had {len(cells)} cells for {width} headers; extra ignored"
                     )
+                extra_cells = cells[width:]
+                while extra_cells and not extra_cells[-1]:
+                    extra_cells.pop()
                 cells = cells[:width]
-            yield SourceRow(row_number=number, cells=cells)
+            yield SourceRow(row_number=number, cells=cells, extra_cells=extra_cells)
 
     return RowStream(
         headers=headers,

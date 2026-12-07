@@ -193,6 +193,7 @@ export const NAV_ICONS: Record<string, (props: IconProps) => React.ReactElement>
   "/purchasing-policies": ImportsIcon,
   "/exceptions": ExceptionsIcon,
   "/products": ProductsIcon,
+  "/vendor-inventory": ProductsIcon,
   "/vendor-comparisons": VendorsIcon,
   "/replenishment-review": WatchlistIcon,
   "/inbound-evidence": ClockIcon,
