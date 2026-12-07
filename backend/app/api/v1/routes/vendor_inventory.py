@@ -14,7 +14,11 @@ from app.schemas.products import CataloguePage
 from app.schemas.vendor_inventory import InventoryOffer, SourceFields
 from app.services.vendor_inventory import search_offers, source_fields
 
-router = APIRouter(prefix="/vendor-inventory", tags=["vendor inventory"])
+router = APIRouter(
+    prefix="/vendor-inventory",
+    tags=["vendor inventory"],
+    responses={403: {"description": "The caller lacks the required role."}},
+)
 _read = Depends(require_roles(*READ_ROLES))
 
 
