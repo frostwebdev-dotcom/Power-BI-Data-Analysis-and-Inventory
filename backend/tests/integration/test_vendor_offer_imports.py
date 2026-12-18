@@ -358,3 +358,74 @@ def test_shared_offers_require_review_and_each_keep_a_snapshot(
     assert all(r.normalized_data.get("upc_shared_by_offers") for r in rows[1:3])
     assert db_session.scalar(select(func.count()).select_from(VendorInventorySnapshot)) == 3
     assert db_session.scalar(select(func.count()).select_from(AvailabilityEvent)) == 3
+
+
+def test_inventory_lookup_across_feeds_and_original_columns(
+    db_session: Session, context: tuple[Organization, Vendor, User, Principal], tmp_path: Path
+) -> None:
+    from app.core.errors import NotFoundError
+    from app.services.vendor_inventory import search_offers, source_fields
+
+    org, vendor, _, actor = context
+    storage = LocalStorageBackend(tmp_path)
+    selected = profile(db_session, vendor, actor, "Main warehouse")
+
+    def import_list(item: str, cost: int) -> None:
+        book = Workbook()
+        sheet = book.active
+        assert sheet is not None
+        sheet.append(["Code", "Description", "Qty", "Price", "Extra", "Extra", None])
+        sheet.append(["001_2", item, 0, cost, "first", "002", "tail"])
+        buffer = io.BytesIO()
+        book.save(buffer)
+        received = receive_upload(
+            db_session,
+            storage,
+            principal=actor,
+            vendor_id=vendor.id,
+            profile_id=selected.id,
+            filename="warehouse.xlsx",
+            content=buffer.getvalue(),
+            declared_mime=None,
+            max_bytes=100000,
+        )
+        job_id = received.job.id
+        process_import_job(db_session, storage, organization_id=org.id, job_id=job_id, actor=actor)
+        match_import_job(db_session, organization_id=org.id, job_id=job_id, actor=actor)
+        snapshot_import_job(db_session, organization_id=org.id, job_id=job_id, actor=actor)
+
+    import_list("Old size", 5)
+    import_list("Sample fragrance 2.5 oz", 51)
+
+    def search(query: str) -> list[str | None]:
+        result = search_offers(db_session, org.id, q=query, vendor_id=None, page=1, page_size=20)
+        return [item.description for item in result.items]
+
+    assert search("Old size") == []
+    assert search("fragrance 2.5") == ["Sample fragrance 2.5 oz"]
+    assert search("%") == []
+    offers = search_offers(db_session, org.id, q="001_", vendor_id=vendor.id, page=1, page_size=20)
+    assert offers.total == 1
+    offer = offers.items[0]
+    assert offer.item_code == "001_2" and offer.catalog_item_number is None
+    assert offer.quantity == 0 and offer.unit_cost == 51
+    fields = source_fields(db_session, storage, org.id, offer.id)
+    assert [(c.name, c.value) for c in fields.columns[-3:]] == [
+        ("Extra", "first"),
+        ("Extra", "002"),
+        ("Column 7", "tail"),
+    ]
+
+    # Simulate a row from before source_cells were retained. The original
+    # worksheet and physical row must reproduce the same data.
+    row = db_session.get(ImportJobRow, offer.id)
+    assert row is not None
+    row.normalized_data = {k: v for k, v in row.normalized_data.items() if k != "source_cells"}
+    db_session.flush()
+    assert source_fields(db_session, storage, org.id, offer.id) == fields
+
+    other = factories.make_organization(db_session)
+    isolated = search_offers(db_session, other.id, q="", vendor_id=None, page=1, page_size=20)
+    assert isolated.total == 0
+    with pytest.raises(NotFoundError):
+        source_fields(db_session, storage, other.id, offer.id)

@@ -128,7 +128,7 @@ test("saved queue filters status, approvals, literal search and pagination on de
 });
 
 test("dashboard cards identify saved evidence and link to scoped review", async ({ page }, info) => {
-  await mock(page, { role: "VIEWER" }); await page.setViewportSize({ width: 1280, height: 900 }); await page.goto("/");
+  await mock(page, { role: "VIEWER" }); await page.setViewportSize({ width: 1280, height: 900 }); await page.goto("/operations");
   const overview = page.getByTestId("replenishment-overview");
   await expect(overview).toContainText("latest saved evaluation per policy");
   await expect(overview).toContainText("saved evaluations with changed approval");

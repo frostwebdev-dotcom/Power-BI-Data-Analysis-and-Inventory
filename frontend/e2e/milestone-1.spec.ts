@@ -43,7 +43,7 @@ async function signIn(page: Page) {
   await page.goto("/");
   await page.getByLabel("Email").fill(ADMIN_EMAIL);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Purchasing & Replenishment" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Vendor inventory" })).toBeVisible();
 }
 
 async function upload(page: Page, fileName: string, content: Buffer) {
@@ -175,7 +175,7 @@ test("Milestone 1 walk-through", async ({ page }) => {
     await page.goto("/watchlist");
     await expect(page.getByTestId("watch-row-DEMO-001").filter({ hasText: VENDOR_CODE })).toContainText("in stock");
 
-    await page.goto("/");
+    await page.goto("/operations");
     await expect(page.getByTestId("dashboard-counts")).toBeVisible();
     await expect(page.getByTestId("count-newly-available")).not.toHaveText("0");
   });

@@ -185,7 +185,7 @@ export function ClockIcon(props: IconProps) {
 
 /** Maps a nav href to its icon, so the shell stays declarative. */
 export const NAV_ICONS: Record<string, (props: IconProps) => React.ReactElement> = {
-  "/": OverviewIcon,
+  "/operations": OverviewIcon,
   "/vendors": VendorsIcon,
   "/profiles": ProfilesIcon,
   "/imports": ImportsIcon,
@@ -193,6 +193,7 @@ export const NAV_ICONS: Record<string, (props: IconProps) => React.ReactElement>
   "/purchasing-policies": ImportsIcon,
   "/exceptions": ExceptionsIcon,
   "/products": ProductsIcon,
+  "/vendor-inventory": ProductsIcon,
   "/vendor-comparisons": VendorsIcon,
   "/replenishment-review": WatchlistIcon,
   "/inbound-evidence": ClockIcon,

@@ -25,6 +25,7 @@ from app.api.v1.routes import (
     recommendations,
     replenishment_now,
     replenishment_review,
+    vendor_inventory,
     vendor_mail,
     vendors,
     watchlist,
@@ -51,3 +52,4 @@ api_router.include_router(watchlist.availability_router)
 api_router.include_router(audit.router)
 api_router.include_router(dashboard.router)
 api_router.include_router(vendor_mail.router)
+api_router.include_router(vendor_inventory.router)
