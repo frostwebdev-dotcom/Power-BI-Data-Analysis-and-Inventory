@@ -17,77 +17,51 @@ interface NavItem {
 
 interface NavGroup {
   label: string;
+  staffOnly?: boolean;
   items: NavItem[];
 }
 
-/**
- * Navigation grouped by the job being done rather than by table name.
- *
- * "Catalogue" is reference data you maintain; "Ingestion" is the recurring
- * operational loop; "Monitoring" is what you check. A flat list of nine links
- * makes the user work out those relationships for themselves.
- */
 const NAV_GROUPS: readonly NavGroup[] = [
   {
-    label: "Overview",
+    label: "Inventory",
     items: [
       { href: "/vendor-inventory", label: "Vendor inventory" },
-      { href: "/", label: "Dashboard" },
-    ],
-  },
-  {
-    label: "Catalogue",
-    items: [
       { href: "/products", label: "Products" },
       { href: "/vendors", label: "Vendors" },
+      { href: "/watchlist", label: "Watchlist" },
+      { href: "/availability", label: "Availability" },
+    ],
+  },
+  {
+    label: "Purchasing",
+    staffOnly: true,
+    items: [
       { href: "/purchasing-policies", label: "Purchasing policies" },
-    ],
-  },
-  {
-    label: "Imports and review",
-    items: [
-      { href: "/imports", label: "Imports" },
-      { href: "/profiles", label: "Import profiles" },
-      { href: "/automatic-imports", label: "Automatic imports" },
-      { href: "/financial-imports", label: "Financial imports" },
-      { href: "/exceptions", label: "Exception queue" },
-    ],
-  },
-  {
-    label: "Purchasing and monitoring",
-    items: [
       { href: "/inbound-evidence", label: "Inbound arrivals" },
       { href: "/replenishment-now", label: "Current replenishment" },
       { href: "/vendor-comparisons", label: "Vendor comparison" },
       { href: "/replenishment-review", label: "Saved replenishment review" },
       { href: "/replenishment-recommendations", label: "Recommendations" },
-      { href: "/watchlist", label: "Watchlist" },
-      { href: "/availability", label: "Availability" },
+    ],
+  },
+  {
+    label: "Administration",
+    staffOnly: true,
+    items: [
+      { href: "/operations", label: "Operations dashboard" },
+      { href: "/imports", label: "Imports" },
+      { href: "/profiles", label: "Import profiles" },
+      { href: "/automatic-imports", label: "Automatic imports" },
+      { href: "/financial-imports", label: "Financial imports" },
+      { href: "/exceptions", label: "Exception queue" },
       { href: "/audit", label: "Audit log" },
     ],
   },
 ];
 
-const PAGE_TITLES: Record<string, string> = {
-  "/": "Dashboard",
-  "/vendor-inventory": "Vendor inventory",
-  "/products": "Products",
-  "/vendors": "Vendors",
-  "/imports": "Imports",
-  "/profiles": "Import profiles",
-  "/automatic-imports": "Automatic imports",
-  "/financial-imports": "Financial imports",
-  "/purchasing-policies": "Purchasing policies",
-  "/exceptions": "Exception queue",
-  "/vendor-comparisons": "Vendor comparison",
-  "/inbound-evidence": "Inbound arrivals",
-  "/replenishment-now": "Current replenishment",
-  "/replenishment-review": "Saved replenishment review",
-  "/replenishment-recommendations": "Recommendations",
-  "/watchlist": "Watchlist",
-  "/availability": "Availability",
-  "/audit": "Audit log",
-};
+const PAGE_TITLES: Record<string, string> = Object.fromEntries(
+  NAV_GROUPS.flatMap(group => group.items.map(item => [item.href, item.label])),
+);
 
 function titleFor(pathname: string): string {
   if (PAGE_TITLES[pathname]) return PAGE_TITLES[pathname];
@@ -101,7 +75,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const { status, principal, signOut } = useAuth();
+  const { status, principal, signOut, hasRole } = useAuth();
+  const staff = hasRole("DATA_OPERATOR", "PURCHASING_MANAGER");
 
   if (status === "loading") {
     return <div className="signin" aria-busy="true" />;
@@ -134,7 +109,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         <nav id="main-navigation" className={`sidebar__nav${menuOpen ? " is-open" : ""}`} aria-label="Main">
-          {NAV_GROUPS.map((group, index) => {
+          {NAV_GROUPS.filter(group => staff || !group.staffOnly).map(group => {
             const links = <ul className="nav__list">
               {group.items.map(item => {
                 const Icon = NAV_ICONS[item.href];
@@ -148,7 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </li>;
               })}
             </ul>;
-            if (index < 2) return <div className="nav__group" key={group.label}>
+            if (!group.staffOnly) return <div className="nav__group" key={group.label}>
               <div className="nav__group-label">{group.label}</div>{links}
             </div>;
             return <details className="nav__group nav-tools" key={group.label}
@@ -158,9 +133,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </nav>
 
-        <div className="sidebar__footer">
-          <SidebarStatus />
-        </div>
+        {staff && <div className="sidebar__footer"><SidebarStatus /></div>}
       </aside>
 
       <div className="main">

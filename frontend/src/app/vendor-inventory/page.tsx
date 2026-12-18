@@ -8,6 +8,7 @@ import type { FormEvent } from "react";
 
 import { EmptyState, ErrorNote, Loading, PageHeader, Pager, fmtDate, fmtNumber } from "@/components/ui";
 import { api, type Page } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { useVendors } from "@/lib/queries";
 
 type Offer = {
@@ -59,6 +60,7 @@ const availability: Record<string, string> = {
 };
 
 function SourceDetails({ offer }: { offer: Offer }) {
+  const { hasRole } = useAuth();
   const fields = useQuery({
     queryKey: ["vendor-inventory", offer.id, "source"],
     queryFn: () => api.get<{ columns: { name: string; value: string }[] }>(`/vendor-inventory/${offer.id}/source`),
@@ -74,7 +76,9 @@ function SourceDetails({ offer }: { offer: Offer }) {
       {fields.data && <dl>{fields.data.columns.map((column, i) => (
         <div key={i}><dt>{column.name}</dt><dd>{column.value || "—"}</dd></div>
       ))}</dl>}
-      <Link href={`/imports?job=${offer.job_id}`}>View import report</Link>
+      {hasRole("DATA_OPERATOR", "PURCHASING_MANAGER") && (
+        <Link href={`/imports?job=${offer.job_id}`}>View import report</Link>
+      )}
     </section>
   );
 }

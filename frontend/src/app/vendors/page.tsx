@@ -87,6 +87,7 @@ function fromVendor(vendor: Vendor): VendorForm {
 export default function VendorsPage() {
   const { hasRole } = useAuth();
   const canWrite = hasRole("DATA_OPERATOR");
+  const showProfiles = hasRole("DATA_OPERATOR", "PURCHASING_MANAGER");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
@@ -155,7 +156,7 @@ export default function VendorsPage() {
                 <th>Contact</th>
                 <th>MOQ</th>
                 <th>Updated</th>
-                <th />
+                {showProfiles && <th scope="col">Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -170,7 +171,7 @@ export default function VendorsPage() {
                   <td>{vendor.contact_email ?? "—"}</td>
                   <td>{vendor.minimum_order_quantity ?? "—"}</td>
                   <td>{fmtDate(vendor.updated_at)}</td>
-                  <td className="actions">
+                  {showProfiles && <td className="actions">
                     <Link href={`/profiles?vendor=${vendor.id}`} className="button button--ghost">
                       Profiles
                     </Link>
@@ -179,7 +180,7 @@ export default function VendorsPage() {
                         Edit
                       </button>
                     ) : null}
-                  </td>
+                  </td>}
                 </tr>
               ))}
             </tbody>

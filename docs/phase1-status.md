@@ -1932,4 +1932,4 @@ with the client (AC-5.6 confirmation, AC-9.5 export).
 
 ### Vendor inventory buyer workflow
 
-The proposed vendor inventory page searches current vendor files independently of Nineyard matches. Desktop and mobile browser tests cover search, vendor filtering, original source fields and recovery from an empty result. The shared navigation gives buyers a direct inventory entry and groups secondary tools. Source-price and stock checks ran in a local test database with retained vendor files. The staging walkthrough with the client is pending.
+The proposed vendor inventory page searches current vendor files independently of Nineyard matches. Desktop and mobile browser tests cover search, vendor filtering, original source fields and recovery from an empty result. The home URL opens Vendor inventory. Viewers see five inventory links. Staff can expand Purchasing and Administration to reach their tools and operations dashboard. Source-price and stock checks ran in a local test database with retained vendor files. The staging walkthrough with the client is pending.

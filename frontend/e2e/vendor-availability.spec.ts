@@ -61,7 +61,7 @@ async function mockApp(page: Page, role = "ADMIN") {
 
 test("restock links filter the feed and source names do not depend on the vendor dropdown", async ({ page }) => {
   const calls = await mockApp(page, "VIEWER");
-  await page.goto("/");
+  await page.goto("/operations");
   await expect(page.getByTestId("restock-vendors")).toContainText("Perfume Center");
   await page.getByTestId("restock-vendors").getByRole("link", { name: "View items" }).click();
   await expect(page.getByLabel("Vendor", { exact: true })).toHaveValue("pca");
